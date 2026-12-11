@@ -47,6 +47,8 @@ real person is ever messaged. Run the same demo locally in two commands; see
 **For clients**
 - Browse services, prices and specialists; book a real free time in a few taps
 - Confirmation plus email / SMS reminders 24 h and 2 h before the visit
+- Cancel or move a booking online from the secure link in the confirmation, up to the
+  salon's cut-off (12 h before by default), with no account or password
 - AI chat assistant (RAG) that answers from the salon's own data, cites its sources and
   suggests free times that link straight into the booking flow
 - Georgian 🇬🇪 (default) / English 🇬🇧 interface; notifications in the client's language
@@ -141,7 +143,8 @@ apps/
   accounts/          custom User model
   salons/            Salon, Service, Staff, WorkingHours, Break, TimeOff
   clients/           per-salon Client profiles
-  bookings/          Booking, slot engine, booking service, HTMX booking flow
+  bookings/          Booking, slot engine, booking service, HTMX booking flow,
+                     signed self-service links (cancel / reschedule)
   notifications/     confirmation + reminder tasks, pluggable SMS backends
   dashboard/         owner/staff calendar, booking status, analytics
   assistant/         RAG chat: FAQ, pgvector index, pluggable LLM/embeddings
@@ -166,6 +169,14 @@ docs/                deploy guide, screenshots
 - **Booking flow** (`apps/bookings/views.py`): service → specialist → day → time →
   details → confirmation. Every step is an HTMX fragment (`hx-boost`); without
   JavaScript or on refresh the same URL renders the full page.
+- **Self-service links** (`apps/bookings/links.py`): every confirmation, reminder and
+  success page carries a "manage your booking" link signed with `SECRET_KEY`
+  (`<id>:<HMAC>`, no extra DB column), so it can't be guessed or pointed at another
+  booking, and only works under the booking's own salon. Until
+  `Salon.self_service_cutoff_hours` before the visit the client can cancel or pick a new
+  time with the same specialist. `reschedule_booking` uses the same staff lock and
+  slot check as `create_booking`, ignoring the booking's own current slot so it can
+  shift by 15 minutes.
 
 ### Notifications
 
@@ -182,7 +193,11 @@ docs/                deploy guide, screenshots
   with `SMS_BACKEND`: `ConsoleBackend` (dev, prints to the worker log), `LocMemBackend`
   (tests) and `TwilioBackend` (production). A new provider only needs to implement
   `send_messages()`.
-- Messages are rendered in the client's preferred language and the salon's time zone.
+- **Changes by the client:** an online cancel sends a cancellation notice; a move sends
+  a "booking moved" notice and clears the old reminder rows, so the 24h / 2h reminders
+  go out again for the new time.
+- Messages are rendered in the client's preferred language and the salon's time zone;
+  the manage link opens in that language too (absolute URL from `SITE_URL`).
 
 ### Dashboard
 
@@ -281,6 +296,8 @@ automatically over SSH once CI is green. Step-by-step guide: **[docs/deploy.md](
 - [x] **M6 — i18n:** Georgian / English
 - [ ] **M7 — Ship:** compiled Tailwind ✅, production stack + CI smoke test ✅, deploy workflow ✅,
   demo data ✅, screenshots ✅ — **live server + demo link** pending
+- [x] **M8 — Client self-service:** signed manage link in every message, online cancel and
+  reschedule up to a per-salon cut-off, cancellation / "moved" notifications
 
 ## Author
 

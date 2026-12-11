@@ -66,6 +66,13 @@ gunicorn, celery, beat, db, redis) + `deploy/` (Caddyfile, deploy.sh), `docs/dep
 `manage.py seed_demo [--reset]`, deploy workflow over SSH, CI `prod-stack` job that boots
 the real stack and smoke-tests it over HTTPS, README screenshots in `docs/screenshots/`.
 
+M8 done: client self-service. Signed manage link (`apps/bookings/links.py`, Django
+`Signer`, `<id>:<HMAC>`) in confirmation / reminder messages and the success page;
+`/s/<slug>/book/manage/<token>/` pages (view, cancel, move with the same staff) in
+`apps/bookings/views.py`; `client_cancel_booking` / `reschedule_booking` /
+`can_self_manage` in `services.py`; `Salon.self_service_cutoff_hours` (default 12);
+new notification kinds `rescheduled` / `cancellation`; `SITE_URL` for absolute links.
+
 Notes:
 - Tailwind scans `templates/` and `apps/` (Python files that build class strings). After
   adding classes run `npm run build` locally (or the dev compose `css` watcher).
@@ -90,6 +97,10 @@ Notes:
 - Booking views return HTMX fragments, or the full page for non-HTMX / history-restore
   requests.
 - Tests require PostgreSQL (not SQLite).
+- Rescheduling clears the booking's reminder + `rescheduled` Notification rows so they
+  are sent again for the new time (the idempotency key is booking/kind/channel).
+- Self-service links grant access to one booking to whoever holds them: never log them
+  or put them in analytics; rotating `SECRET_KEY` invalidates all of them.
 
 ## Next step
 Deploy to the VPS following `docs/deploy.md`, set the GitHub deploy secrets, then put the
