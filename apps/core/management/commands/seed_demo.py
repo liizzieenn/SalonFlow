@@ -2,6 +2,7 @@
 
     python manage.py seed_demo              # create it if missing
     python manage.py seed_demo --reset      # delete and recreate (e.g. nightly cron)
+    python manage.py seed_demo --if-missing # no-op if it exists (container start-up)
 
 Creates a salon with three specialists, services, working hours with a lunch
 break, FAQ entries in Georgian and English, ~30 clients and about two months of
@@ -98,6 +99,11 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser) -> None:
         parser.add_argument("--reset", action="store_true", help="Delete and recreate.")
+        parser.add_argument(
+            "--if-missing",
+            action="store_true",
+            help="Do nothing (and succeed) if the demo salon already exists.",
+        )
         parser.add_argument("--seed", type=int, default=42, help="Random seed.")
         parser.add_argument(
             "--password",
@@ -106,8 +112,21 @@ class Command(BaseCommand):
             "(default: $DEMO_PASSWORD or 'salonflow-demo').",
         )
 
-    def handle(self, *args, reset: bool, seed: int, password: str, **options) -> None:
+    def handle(
+        self,
+        *args,
+        reset: bool,
+        if_missing: bool,
+        seed: int,
+        password: str,
+        **options,
+    ) -> None:
+        if reset and if_missing:
+            raise CommandError("--reset and --if-missing are mutually exclusive.")
         existing = Salon.objects.filter(slug=DEMO_SLUG).first()
+        if existing and if_missing:
+            self.stdout.write("Demo salon already exists; leaving it as it is.")
+            return
         if existing and not reset:
             raise CommandError("Demo salon already exists; use --reset to rebuild it.")
         # One synchronous re-index at the end instead of a task per saved object.

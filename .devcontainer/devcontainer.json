@@ -1,0 +1,14 @@
+{
+  // One-click demo in GitHub Codespaces: starts the docker compose dev stack,
+  // seeds the demo salon and opens the app on the forwarded port 8000.
+  "name": "SalonFlow demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "SalonFlow", "onAutoForward": "openPreview" }
+  },
+  "postStartCommand": "bash .devcontainer/start-demo.sh"
+}
