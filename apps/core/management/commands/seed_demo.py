@@ -42,20 +42,27 @@ FUTURE_DAYS = 14
 GRID = 15  # minutes
 
 SERVICES = [
-    # name, minutes, buffer, price, description
-    ("ქალის თმის შეჭრა", 60, 15, "45", "დაბანა, შეჭრა და ვარცხნილობა."),
-    ("კაცის თმის შეჭრა", 30, 0, "25", "კლასიკური ან თანამედროვე შეჭრა."),
-    ("თმის შეღებვა", 120, 15, "120", "ერთფეროვანი შეღებვა, მოვლითი საშუალებებით."),
-    ("მანიკური", 60, 0, "35", "კლასიკური მანიკური გელ-ლაქით."),
-    ("პედიკური", 75, 0, "50", "აპარატული პედიკური და ფრჩხილების მოვლა."),
-    ("წარბების კორექცია", 30, 0, "20", "წარბების ფორმირება და შეღებვა."),
-]
+    # name, minutes, buffer, price, description, English name, English description
+    ("ქალის თმის შეჭრა", 60, 15, "45", "დაბანა, შეჭრა და ვარცხნილობა.",
+     "Women's haircut", "Wash, cut and styling."),
+    ("კაცის თმის შეჭრა", 30, 0, "25", "კლასიკური ან თანამედროვე შეჭრა.",
+     "Men's haircut", "A classic or modern cut."),
+    ("თმის შეღებვა", 120, 15, "120", "ერთფეროვანი შეღებვა, მოვლითი საშუალებებით.",
+     "Hair colouring", "Single-colour dye with care products."),
+    ("მანიკური", 60, 0, "35", "კლასიკური მანიკური გელ-ლაქით.",
+     "Manicure", "Classic manicure with gel polish."),
+    ("პედიკური", 75, 0, "50", "აპარატული პედიკური და ფრჩხილების მოვლა.",
+     "Pedicure", "Machine pedicure and nail care."),
+    ("წარბების კორექცია", 30, 0, "20", "წარბების ფორმირება და შეღებვა.",
+     "Brow shaping", "Brow shaping and tinting."),
+]  # fmt: skip
 STAFF = [
-    # name, title, service indexes, user
-    ("ანა ბერიძე", "სტილისტი", [0, 1, 2, 5], STAFF_USERNAME),
-    ("მარიამ კაპანაძე", "მანიკურის სპეციალისტი", [3, 4, 5], None),
-    ("ნინო გელაშვილი", "კოლორისტი", [0, 2], None),
-]
+    # name, title, English name, English title, service indexes, user
+    ("ანა ბერიძე", "სტილისტი", "Ana Beridze", "Stylist", [0, 1, 2, 5], STAFF_USERNAME),
+    ("მარიამ კაპანაძე", "მანიკურის სპეციალისტი", "Mariam Kapanadze", "Nail technician",
+     [3, 4, 5], None),
+    ("ნინო გელაშვილი", "კოლორისტი", "Nino Gelashvili", "Colourist", [0, 2], None),
+]  # fmt: skip
 FAQS = [
     ("ბარათით გადახდა შეიძლება?",
      "დიახ, ვიღებთ Visa-სა და Mastercard-ს, ასევე ნაღდ ფულს."),
@@ -165,6 +172,8 @@ class Command(BaseCommand):
             owner=owner,
             address="რუსთაველის გამზ. 12",
             city="ქუთაისი",
+            address_en="12 Rustaveli Avenue",
+            city_en="Kutaisi",
             phone="+995 431 00 00 00",
             timezone="Asia/Tbilisi",
         )
@@ -176,14 +185,29 @@ class Command(BaseCommand):
                 buffer_minutes=buffer,
                 price=Decimal(price),
                 description=description,
+                name_en=name_en,
+                description_en=description_en,
             )
-            for name, minutes, buffer, price, description in SERVICES
+            for (
+                name,
+                minutes,
+                buffer,
+                price,
+                description,
+                name_en,
+                description_en,
+            ) in SERVICES
         ]
         staff_members = []
-        for name, title, service_idx, username in STAFF:
+        for name, title, name_en, title_en, service_idx, username in STAFF:
             user = self._user(username, name.split()[0], password) if username else None
             member = Staff.objects.create(
-                salon=salon, full_name=name, title=title, user=user
+                salon=salon,
+                full_name=name,
+                title=title,
+                full_name_en=name_en,
+                title_en=title_en,
+                user=user,
             )
             member.services.set([services[i] for i in service_idx])
             for weekday in range(6):  # Mon–Sat

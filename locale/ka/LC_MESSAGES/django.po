@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SalonFlow\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-14 13:36+0400\n"
+"POT-Creation-Date: 2026-12-11 15:02+0400\n"
 "PO-Revision-Date: 2026-11-14 14:00+0400\n"
 "Last-Translator: SalonFlow team\n"
 "Language-Team: Georgian\n"
@@ -442,6 +442,18 @@ msgid "city"
 msgstr "ქალაქი"
 
 #: apps/salons/models.py
+msgid "name (English)"
+msgstr "სახელწოდება (ინგლისურად)"
+
+#: apps/salons/models.py
+msgid "address (English)"
+msgstr "მისამართი (ინგლისურად)"
+
+#: apps/salons/models.py
+msgid "city (English)"
+msgstr "ქალაქი (ინგლისურად)"
+
+#: apps/salons/models.py
 msgid "time zone"
 msgstr "დროის სარტყელი"
 
@@ -452,6 +464,10 @@ msgstr "სალონები"
 #: apps/salons/models.py
 msgid "description"
 msgstr "აღწერა"
+
+#: apps/salons/models.py
+msgid "description (English)"
+msgstr "აღწერა (ინგლისურად)"
 
 #: apps/salons/models.py
 msgid "duration (minutes)"
@@ -472,6 +488,14 @@ msgstr "მომსახურებები"
 #: apps/salons/models.py
 msgid "bio"
 msgstr "ბიოგრაფია"
+
+#: apps/salons/models.py
+msgid "full name (English)"
+msgstr "სახელი და გვარი (ინგლისურად)"
+
+#: apps/salons/models.py
+msgid "title (English)"
+msgstr "თანამდებობა (ინგლისურად)"
 
 #: apps/salons/models.py
 msgid "staff"

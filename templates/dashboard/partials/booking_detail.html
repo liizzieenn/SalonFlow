@@ -9,8 +9,8 @@
   </div>
   <dl class="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-sm">
     <dt class="text-stone-500">{% trans "When" %}</dt><dd>{{ booking.start_at|date:"D j M" }}, {{ booking.start_at|time:"H:i" }}–{{ booking.end_at|time:"H:i" }}</dd>
-    <dt class="text-stone-500">{% trans "Service" %}</dt><dd>{{ booking.service.name }}</dd>
-    <dt class="text-stone-500">{% trans "Specialist" %}</dt><dd>{{ booking.staff.full_name }}</dd>
+    <dt class="text-stone-500">{% trans "Service" %}</dt><dd>{{ booking.service.display_name }}</dd>
+    <dt class="text-stone-500">{% trans "Specialist" %}</dt><dd>{{ booking.staff.display_full_name }}</dd>
     {% if booking.client.phone %}<dt class="text-stone-500">{% trans "Phone" %}</dt><dd><a class="underline" href="tel:{{ booking.client.phone }}">{{ booking.client.phone }}</a></dd>{% endif %}
     {% if booking.client.email %}<dt class="text-stone-500">{% trans "Email" %}</dt><dd class="break-all">{{ booking.client.email }}</dd>{% endif %}
     {% if booking.notes %}<dt class="text-stone-500">{% trans "Notes" %}</dt><dd>{{ booking.notes }}</dd>{% endif %}
