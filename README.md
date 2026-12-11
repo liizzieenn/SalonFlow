@@ -98,6 +98,15 @@ flowchart LR
 
 ## Getting started
 
+### In the browser (GitHub Codespaces)
+
+No install needed: on GitHub click **Code → Codespaces → Create codespace on main**.
+The dev container ([`.devcontainer/`](.devcontainer/)) starts the Docker stack and seeds
+the demo salon (takes a few minutes the first time). Then open the **Ports** tab, click the
+globe next to port 8000 and add `/s/demo/book/` (booking) or `/dashboard/` (log in as
+`demo` / `salonflow-demo`). Run `bash .devcontainer/start-demo.sh` again after restarting
+a stopped codespace if the app isn't up.
+
 ### With Docker (recommended)
 
 ```bash

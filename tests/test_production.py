@@ -66,3 +66,15 @@ def test_tailwind_sources_cover_templates_and_python():
     css = (Path(settings.BASE_DIR) / "static/src/app.css").read_text()
     assert '@import "tailwindcss" source(none);' in css
     assert '@source "../../templates";' in css and '@source "../../apps";' in css
+
+
+def test_dev_settings_trust_https_forwarder_origins(monkeypatch):
+    """Codespaces forwards the dev server over HTTPS; logins need its origin."""
+    import importlib
+
+    monkeypatch.setenv("DJANGO_SECRET_KEY", "x" * 50)
+    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "localhost,.app.github.dev")
+    monkeypatch.setenv("DJANGO_CSRF_TRUSTED_ORIGINS", "https://*.app.github.dev")
+    dev = importlib.reload(importlib.import_module("config.settings.dev"))
+    assert dev.ALLOWED_HOSTS == ["localhost", ".app.github.dev"]
+    assert dev.CSRF_TRUSTED_ORIGINS == ["https://*.app.github.dev"]
