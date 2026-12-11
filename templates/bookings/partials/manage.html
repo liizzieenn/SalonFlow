@@ -1,0 +1,22 @@
+{% load i18n %}
+<h2 class="mb-1 text-lg font-semibold">{% trans "Your booking" %}</h2>
+{% if message %}<div class="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{{ message }}</div>{% endif %}
+{% if error %}<div class="mb-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800" role="alert">{{ error }}</div>{% endif %}
+<dl class="mb-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+  <dt class="text-stone-500">{% trans "Service" %}</dt><dd>{{ booking.service.display_name }}</dd>
+  <dt class="text-stone-500">{% trans "Specialist" %}</dt><dd>{{ booking.staff.display_full_name }}</dd>
+  <dt class="text-stone-500">{% trans "When" %}</dt><dd class="font-semibold">{{ booking.start_at|date:"l, j F Y" }} {{ booking.start_at|time:"H:i" }}</dd>
+  <dt class="text-stone-500">{% trans "Price" %}</dt><dd>{{ booking.price }} ₾</dd>
+  <dt class="text-stone-500">{% trans "Status" %}</dt><dd><span class="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium">{{ booking.get_status_display }}</span></dd>
+</dl>
+{% if can_manage %}
+<div class="flex flex-col gap-2 sm:flex-row">
+  <a href="{% url 'bookings:manage_dates' salon.slug token %}" class="flex-1 rounded-xl bg-rose-600 px-4 py-3 text-center font-semibold text-white hover:bg-rose-700">{% trans "Change time" %}</a>
+  <a href="{% url 'bookings:manage_cancel' salon.slug token %}" class="flex-1 rounded-xl border border-stone-300 px-4 py-3 text-center font-semibold text-stone-700 hover:border-rose-400 hover:text-rose-700">{% trans "Cancel booking" %}</a>
+</div>
+<p class="mt-3 text-xs text-stone-500">{% blocktrans with day=deadline|date:"j F" time=deadline|time:"H:i" %}You can change or cancel online until {{ day }}, {{ time }}.{% endblocktrans %}</p>
+{% elif booking.status == booking.Status.CANCELLED %}
+<a href="{% url 'bookings:services' salon.slug %}" class="inline-block text-sm font-medium text-rose-700 hover:underline">{% trans "Book another appointment" %}</a>
+{% else %}
+<p class="text-sm text-stone-500">{% if salon.phone %}{% blocktrans with phone=salon.phone %}This booking can no longer be changed online. Please call us at {{ phone }}.{% endblocktrans %}{% else %}{% trans "This booking can no longer be changed online. Please contact the salon." %}{% endif %}</p>
+{% endif %}

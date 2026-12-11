@@ -11,6 +11,7 @@ DEBUG = False
 
 DOMAIN = env("DOMAIN", default="")
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[DOMAIN] if DOMAIN else [])
+SITE_URL = env("SITE_URL", default=f"https://{DOMAIN}" if DOMAIN else "").rstrip("/")
 CSRF_TRUSTED_ORIGINS = env.list(
     "DJANGO_CSRF_TRUSTED_ORIGINS", default=[f"https://{DOMAIN}"] if DOMAIN else []
 )

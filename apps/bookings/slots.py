@@ -100,11 +100,14 @@ def available_slots(
     *,
     step_minutes: int = DEFAULT_STEP_MINUTES,
     now: datetime | None = None,
+    exclude_booking_id: int | None = None,
 ) -> list[datetime]:
     """Bookable start times (aware, in the salon's time zone) for ``staff`` on ``day``.
 
     Returns an empty list when the staff member or service is inactive, belongs to
     another salon, or the staff member does not offer the service.
+    ``exclude_booking_id`` ignores one booking (the one being rescheduled), so it
+    can move into time that overlaps its own current slot.
     """
     if (
         not staff.is_active
@@ -143,6 +146,7 @@ def available_slots(
             end_at__gt=day_start - timedelta(hours=12),
         )
         .exclude(status__in=Booking.INACTIVE_STATUSES)
+        .exclude(pk=exclude_booking_id)
         .select_related("service")
     )
     busy += [
@@ -186,8 +190,15 @@ def is_slot_available(
     start_at: datetime,
     *,
     now: datetime | None = None,
+    exclude_booking_id: int | None = None,
 ) -> bool:
     """Whether ``start_at`` is an offered slot for ``staff`` and ``service``."""
     tz = ZoneInfo(staff.salon.timezone)
     local_start = start_at.astimezone(tz)
-    return local_start in available_slots(staff, service, local_start.date(), now=now)
+    return local_start in available_slots(
+        staff,
+        service,
+        local_start.date(),
+        now=now,
+        exclude_booking_id=exclude_booking_id,
+    )

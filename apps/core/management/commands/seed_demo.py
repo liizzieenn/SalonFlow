@@ -68,9 +68,11 @@ FAQS = [
      "დიახ, ვიღებთ Visa-სა და Mastercard-ს, ასევე ნაღდ ფულს."),
     ("Can I pay by card?", "Yes, we accept Visa and Mastercard, and cash."),
     ("როგორ გავაუქმო ჯავშანი?",
-     "გთხოვთ, გააუქმოთ ვიზიტამდე მინიმუმ 12 საათით ადრე — დაგვირეკეთ."),
+     "ჯავშნის შეცვლა ან გაუქმება შეგიძლიათ ვიზიტამდე 12 საათით ადრე, "
+     "დადასტურების შეტყობინებაში მოცემული ბმულით, ან დაგვირეკეთ."),
     ("How do I cancel a booking?",
-     "Please cancel at least 12 hours before your visit by calling the salon."),
+     "Use the link in your confirmation message to cancel or move your booking "
+     "up to 12 hours before your visit, or call the salon."),
     ("გაქვთ პარკინგი?", "დიახ, სალონის უკან უფასო პარკინგია."),
     ("Is there parking?", "Yes, free parking is available behind the salon."),
     ("გაქვთ სასაჩუქრე ბარათები?", "დიახ, სასაჩუქრე ბარათები 50, 100 და 200 ლარად."),

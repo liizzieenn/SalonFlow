@@ -35,6 +35,8 @@ Kind = Notification.Kind
 Channel = Notification.Channel
 
 RETRYABLE_ERRORS = (SMSSendError, smtplib.SMTPException, OSError)
+#: Kinds still worth sending after the appointment time has passed.
+TIMELESS_KINDS = (Kind.CONFIRMATION, Kind.CANCELLATION)
 
 
 def reminder_windows() -> list[tuple[str, timedelta, timedelta]]:
@@ -120,18 +122,19 @@ def deliver(
 ) -> dict[str, str]:
     """Deliver ``kind`` for a booking on all channels; returns ``{channel: status}``.
 
-    Cancelled bookings, and reminders for appointments that already started, are
-    skipped. If a channel fails the others are still attempted, then the first
-    error is raised.
+    A cancellation notice is only sent for a cancelled booking; every other kind is
+    skipped for cancelled bookings, and reminders / "moved" notices for appointments
+    that already started are skipped too. If a channel fails the others are still
+    attempted, then the first error is raised.
     """
     booking = (
         Booking.objects.select_related("salon", "client", "staff", "service")
         .filter(pk=booking_id)
         .first()
     )
-    if booking is None or not booking.is_active:
+    if booking is None or booking.is_active == (kind == Kind.CANCELLATION):
         return {}
-    if kind != Kind.CONFIRMATION and booking.start_at <= (now or timezone.now()):
+    if kind not in TIMELESS_KINDS and booking.start_at <= (now or timezone.now()):
         return {}
 
     message = render(booking, kind)

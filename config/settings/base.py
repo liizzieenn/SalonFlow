@@ -151,6 +151,8 @@ CELERY_BEAT_SCHEDULE = {
 # Notifications
 #: Reminder kind -> hours before the appointment it is sent.
 BOOKING_REMINDER_HOURS = {"reminder_24h": 24, "reminder_2h": 2}
+#: Public base URL used for absolute links in emails and SMS (no trailing slash).
+SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
 SMS_BACKEND = env(
     "SMS_BACKEND", default="apps.notifications.sms.backends.console.ConsoleBackend"
 )

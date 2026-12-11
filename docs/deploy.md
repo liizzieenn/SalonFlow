@@ -122,7 +122,8 @@ Edit `.env`:
 | `DEMO_PASSWORD` | password of the `demo` / `demo-staff` logins |
 | `GUNICORN_WORKERS` / `CELERY_CONCURRENCY` | defaults 3 / 2; use 2 / 1 on a 1 GB VM |
 
-`ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` are derived from `DOMAIN`; nothing else needs
+`ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `SITE_URL` (used for booking links in emails
+and SMS) are derived from `DOMAIN`; nothing else needs
 setting. Secrets live only in this file on the server, never in git.
 
 ## 4. First start
