@@ -83,6 +83,9 @@ Notes:
   compilemessages (commands in README) — CI fails otherwise. Tests run in English by
   default (`tests/conftest.py`); Georgian behaviour lives in `tests/test_i18n.py`.
   Never `capfirst`/`upper` Georgian text (Python maps it to Mtavruli capitals).
+- Salon-entered content has optional English columns (`name_en`, `address_en`, ...). Templates
+  and the assistant read `display_*` attributes (`apps.core.i18n.Localized`), which use the
+  English value on `/en/` pages and fall back to the Georgian one when it is blank.
 - Assistant knowledge text is always built in English (`translation.override("en")`).
 - Assistant: retrieval and the slot tool are always salon-scoped; never trust model
   output for URLs or ids from other salons. Dev/tests use fake providers (no keys).

@@ -23,6 +23,7 @@ from django.db.models import Count, Q, QuerySet, Sum
 from django.db.models.functions import ExtractHour, TruncDate
 
 from apps.bookings.models import Booking
+from apps.core.i18n import english_active
 from apps.salons.models import Salon
 
 S = Booking.Status
@@ -154,12 +155,18 @@ def top_services(
     rows = (
         _in_period(salon, period)
         .exclude(status=S.CANCELLED)
-        .values("service__name")
+        .values("service__name", "service__name_en")
         .annotate(n=Count("pk"), revenue=Sum("price", filter=attended))
         .order_by("-n", "-revenue", "service__name")[:limit]
     )
+    english = english_active()
     return [
-        ServiceStats(r["service__name"], r["n"], r["revenue"] or ZERO) for r in rows
+        ServiceStats(
+            (english and r["service__name_en"]) or r["service__name"],
+            r["n"],
+            r["revenue"] or ZERO,
+        )
+        for r in rows
     ]
 
 

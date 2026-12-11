@@ -15,8 +15,65 @@ exact stack and smoke-tests it over HTTPS on every pull request (`prod-stack` jo
 
 ## 1. Server
 
-Any VPS with **2 GB RAM** (1 vCPU is fine) and Ubuntu 24.04 works, e.g. Hetzner CX22 or a
-DigitalOcean basic droplet.
+The stack needs about **2 GB RAM** (1 vCPU is fine), Ubuntu 24.04 and a public IPv4. All
+images are multi-arch, so x86 and ARM servers both work. Two good options:
+
+| | Hetzner Cloud (CX23 / CAX11) | Azure for Students |
+|---|---|---|
+| Cost | about €6 a month incl. IPv4 | free: $100 credit for 12 months, no credit card |
+| Size | 2 vCPU, 4 GB RAM, 40 GB disk | free VM sizes have 1 GB RAM (needs swap, see below) |
+| Who | anyone | full-time students, sign up with your university email |
+| Best for | a demo that stays up long term | a free demo while you study |
+
+Prices and offers change, so check the provider before you order.
+
+### Option A: Hetzner Cloud
+
+CX22 (the old entry plan) can no longer be ordered; its successor is **CX23** (x86) or
+**CAX11** (ARM), same price class. When both are sold out in a region, try another region or
+fall back to CPX22.
+
+1. Hetzner Console → *New project* → *Add server*.
+2. Location: Falkenstein, Nuremberg or Helsinki. Image: **Ubuntu 24.04**. Type: CX23 or CAX11.
+3. Networking: keep public IPv4 and IPv6. SSH key: paste your public key.
+4. Optional: attach a Hetzner Firewall allowing 22/tcp, 80/tcp, 443/tcp, 443/udp.
+5. Create, then `ssh root@<server-ip>` and continue with the common setup below.
+
+### Option B: Azure for Students
+
+Activate the offer at <https://azure.microsoft.com/free/students> with your university email.
+It includes 750 hours a month of a **B2ats v2** (AMD) or **B2pts v2** (ARM) VM for 12 months,
+which covers one VM running all month.
+
+1. Azure Portal → *Virtual machines* → *Create*. Subscription: **Azure for Students**.
+2. Image: **Ubuntu Server 24.04 LTS**, size **B2ats v2** (labelled *free services eligible*).
+   Authentication: SSH public key, username `azureuser`.
+3. Inbound ports: allow **SSH (22), HTTP (80), HTTPS (443)**. After creating, also add an
+   inbound rule for **443/UDP** in the VM's network security group (HTTP/3, optional).
+4. Disk: *Standard SSD*, 64 GB. Public IP: **Static**.
+5. After creating, open the public IP resource → *Configuration* → set a **DNS name label**.
+   You get a free hostname like `salonflow-demo.westeurope.cloudapp.azure.com`, which you can
+   use as `DOMAIN` if you have no domain of your own; Caddy gets a certificate for it.
+6. `ssh azureuser@<server-ip>`, then `sudo -i` and continue with the common setup below.
+
+The free sizes have only **1 GB RAM**. Add swap before the first build (the image build runs
+npm and pip), and use smaller worker counts in `.env` (step 3):
+
+```bash
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+```
+
+```dotenv
+GUNICORN_WORKERS=2
+CELERY_CONCURRENCY=1
+```
+
+If you want more headroom, a **B2s** (4 GB) uses the $100 credit in roughly three months.
+Under *Cost Management* set a budget alert, and remember the subscription is disabled when
+the credit runs out unless you upgrade to pay-as-you-go.
+
+### Common setup (any provider)
 
 ```bash
 # as root on a fresh server
@@ -63,6 +120,7 @@ Edit `.env`:
 | `SMS_BACKEND` / `TWILIO_*` | keep the console backend, or configure Twilio for real SMS |
 | `ASSISTANT_*`, `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY` | keep the fake providers, or switch to Claude + Voyage |
 | `DEMO_PASSWORD` | password of the `demo` / `demo-staff` logins |
+| `GUNICORN_WORKERS` / `CELERY_CONCURRENCY` | defaults 3 / 2; use 2 / 1 on a 1 GB VM |
 
 `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `SITE_URL` (used for booking links in emails
 and SMS) are derived from `DOMAIN`; nothing else needs
@@ -162,7 +220,7 @@ git checkout <sha> && docker compose -f docker-compose.prod.yml up -d --build --
 ```
 
 **Scaling knobs:** `GUNICORN_WORKERS` / `GUNICORN_THREADS` in `.env` (about 2 × vCPU workers),
-and the worker's `--concurrency` in `docker-compose.prod.yml`.
+and `CELERY_CONCURRENCY` for the Celery worker.
 
 ## Troubleshooting
 

@@ -8,7 +8,14 @@ from .models import Break, Salon, Service, Staff, TimeOff, WorkingHours
 class ServiceInline(admin.TabularInline):
     model = Service
     extra = 0
-    fields = ("name", "duration_minutes", "buffer_minutes", "price", "is_active")
+    fields = (
+        "name",
+        "name_en",
+        "duration_minutes",
+        "buffer_minutes",
+        "price",
+        "is_active",
+    )
 
 
 @admin.register(Salon)
@@ -56,7 +63,17 @@ class TimeOffInline(admin.TabularInline):
 class StaffAdminForm(forms.ModelForm):
     class Meta:
         model = Staff
-        fields = ("salon", "user", "full_name", "title", "bio", "services", "is_active")
+        fields = (
+            "salon",
+            "user",
+            "full_name",
+            "full_name_en",
+            "title",
+            "title_en",
+            "bio",
+            "services",
+            "is_active",
+        )
 
     def clean(self) -> dict:
         """Only allow services from the staff member's own salon (tenant isolation)."""

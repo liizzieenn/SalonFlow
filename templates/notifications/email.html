@@ -3,15 +3,15 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:12px;border:1px solid #e7e5e4">
 <tr><td style="padding:24px">
-  <p style="margin:0 0 4px;font-size:18px;font-weight:bold">{{ salon.name }}</p>
+  <p style="margin:0 0 4px;font-size:18px;font-weight:bold">{{ salon.display_name }}</p>
   <p style="margin:0 0 16px">{% blocktrans with name=booking.client.full_name %}Hello {{ name }},{% endblocktrans %}</p>
   <p style="margin:0 0 16px">{% if kind == Kind.CONFIRMATION %}{% trans "Your booking is confirmed." %}{% elif kind == Kind.RESCHEDULED %}{% trans "Your booking has been moved to a new time." %}{% elif kind == Kind.CANCELLATION %}{% trans "Your booking has been cancelled." %}{% elif kind == Kind.REMINDER_24H %}{% trans "This is a reminder of your upcoming appointment." %}{% else %}{% trans "See you soon! Your appointment starts shortly." %}{% endif %}</p>
   <table role="presentation" cellpadding="4" cellspacing="0" style="font-size:14px">
-    <tr><td style="color:#78716c">{% trans "Service" %}</td><td>{{ booking.service.name }}</td></tr>
-    <tr><td style="color:#78716c">{% trans "Specialist" %}</td><td>{{ booking.staff.full_name }}</td></tr>
+    <tr><td style="color:#78716c">{% trans "Service" %}</td><td>{{ booking.service.display_name }}</td></tr>
+    <tr><td style="color:#78716c">{% trans "Specialist" %}</td><td>{{ booking.staff.display_full_name }}</td></tr>
     <tr><td style="color:#78716c">{% trans "When" %}</td><td><strong>{{ booking.start_at|date:"l, j F Y" }} {{ booking.start_at|time:"H:i" }}</strong></td></tr>
     <tr><td style="color:#78716c">{% trans "Price" %}</td><td>{{ booking.price }} ₾</td></tr>
-    <tr><td style="color:#78716c">{% trans "Where" %}</td><td>{{ salon.name }}{% if salon.address %}, {{ salon.address }}{% endif %}{% if salon.city %}, {{ salon.city }}{% endif %}</td></tr>
+    <tr><td style="color:#78716c">{% trans "Where" %}</td><td>{{ salon.display_name }}{% if salon.display_address %}, {{ salon.display_address }}{% endif %}{% if salon.display_city %}, {{ salon.display_city }}{% endif %}</td></tr>
   </table>
   {% if manage_url %}<p style="margin:20px 0 0"><a href="{{ manage_url }}" style="display:inline-block;background:#e11d48;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 16px;border-radius:8px">{% trans "Change or cancel booking" %}</a></p>{% endif %}
   {% if salon.phone %}<p style="margin:16px 0 0;font-size:14px;color:#57534e">{% blocktrans with phone=salon.phone %}Questions? Call us at {{ phone }}.{% endblocktrans %}</p>{% endif %}

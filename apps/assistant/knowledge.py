@@ -34,20 +34,19 @@ def _service_document(service: Service) -> Document | None:
     if not service.is_active:
         return None
     staff = ", ".join(
-        service.staff.filter(is_active=True)
-        .order_by("full_name")
-        .values_list("full_name", flat=True)
+        member.display_full_name
+        for member in service.staff.filter(is_active=True).order_by("full_name")
     )
     lines = [
-        f"Service: {service.name}",
+        f"Service: {service.display_name}",
         f"Price: {service.price} GEL",
         f"Duration: {service.duration_minutes} minutes",
     ]
     if staff:
         lines.append(f"Specialists: {staff}")
-    if service.description:
-        lines.append(service.description)
-    return Document(service.salon_id, service.name, "\n".join(lines))
+    if service.display_description:
+        lines.append(service.display_description)
+    return Document(service.salon_id, service.display_name, "\n".join(lines))
 
 
 def _faq_document(faq: FAQ) -> Document | None:
@@ -73,8 +72,8 @@ def opening_hours(salon: Salon) -> list[str]:
 def _salon_document(salon: Salon) -> Document | None:
     if not salon.is_active:
         return None
-    lines = [f"Salon: {salon.name}"]
-    address = ", ".join(p for p in (salon.address, salon.city) if p)
+    lines = [f"Salon: {salon.display_name}"]
+    address = ", ".join(p for p in (salon.display_address, salon.display_city) if p)
     if address:
         lines.append(f"Address: {address}")
     if salon.phone:
@@ -83,7 +82,7 @@ def _salon_document(salon: Salon) -> Document | None:
         lines.append(f"Email: {salon.email}")
     lines.append("Opening hours: " + "; ".join(opening_hours(salon)))
     return Document(
-        salon.pk, f"{salon.name} — contact & opening hours", "\n".join(lines)
+        salon.pk, f"{salon.display_name} — contact & opening hours", "\n".join(lines)
     )
 
 

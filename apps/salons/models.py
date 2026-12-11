@@ -9,6 +9,7 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.i18n import Localized
 from apps.core.models import SalonScopedModel, TimeStampedModel
 
 
@@ -37,6 +38,9 @@ class Salon(TimeStampedModel):
     )
     address = models.CharField(_("address"), max_length=255, blank=True)
     city = models.CharField(_("city"), max_length=80, blank=True)
+    name_en = models.CharField(_("name (English)"), max_length=120, blank=True)
+    address_en = models.CharField(_("address (English)"), max_length=255, blank=True)
+    city_en = models.CharField(_("city (English)"), max_length=80, blank=True)
     phone = models.CharField(_("phone number"), max_length=32, blank=True)
     email = models.EmailField(_("email"), blank=True)
     timezone = models.CharField(_("time zone"), max_length=64, default="Asia/Tbilisi")
@@ -49,6 +53,10 @@ class Salon(TimeStampedModel):
         ),
     )
     is_active = models.BooleanField(_("active"), default=True)
+
+    display_name = Localized("name")
+    display_address = Localized("address")
+    display_city = Localized("city")
 
     class Meta:
         ordering = ["name"]
@@ -64,6 +72,8 @@ class Service(SalonScopedModel):
 
     name = models.CharField(_("name"), max_length=120)
     description = models.TextField(_("description"), blank=True)
+    name_en = models.CharField(_("name (English)"), max_length=120, blank=True)
+    description_en = models.TextField(_("description (English)"), blank=True)
     duration_minutes = models.PositiveSmallIntegerField(
         _("duration (minutes)"), validators=[MinValueValidator(5)]
     )
@@ -79,6 +89,9 @@ class Service(SalonScopedModel):
         validators=[MinValueValidator(0)],
     )
     is_active = models.BooleanField(_("active"), default=True)
+
+    display_name = Localized("name")
+    display_description = Localized("description")
 
     class Meta:
         ordering = ["salon", "name"]
@@ -121,10 +134,17 @@ class Staff(SalonScopedModel):
     full_name = models.CharField(_("full name"), max_length=120)
     title = models.CharField(_("title"), max_length=80, blank=True)
     bio = models.TextField(_("bio"), blank=True)
+    full_name_en = models.CharField(
+        _("full name (English)"), max_length=120, blank=True
+    )
+    title_en = models.CharField(_("title (English)"), max_length=80, blank=True)
     services = models.ManyToManyField(
         Service, related_name="staff", blank=True, verbose_name=_("services")
     )
     is_active = models.BooleanField(_("active"), default=True)
+
+    display_full_name = Localized("full_name")
+    display_title = Localized("title")
 
     class Meta:
         ordering = ["salon", "full_name"]

@@ -42,7 +42,7 @@ services:
 
   celery:
     <<: *app
-    command: celery -A config worker --loglevel=info --concurrency=2
+    command: celery -A config worker --loglevel=info --concurrency=${CELERY_CONCURRENCY:-2}
     healthcheck:
       # A crash-looping worker would otherwise look "Up" and silently drop
       # confirmations and reminders.
