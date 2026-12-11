@@ -6,7 +6,7 @@
     <a href="{% url 'bookings:staff' salon.slug %}?service={{ service.pk }}"
        class="flex items-center justify-between gap-4 py-3 hover:text-rose-700">
       <span>
-        <span class="font-medium">{{ service.name }}</span>
+        <span class="font-medium">{{ service.display_name }}</span>
         <span class="block text-sm text-stone-500">{% blocktrans with minutes=service.duration_minutes %}{{ minutes }} min{% endblocktrans %}</span>
       </span>
       <span class="whitespace-nowrap font-medium">{{ service.price }} ₾</span>
