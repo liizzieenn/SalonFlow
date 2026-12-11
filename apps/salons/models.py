@@ -40,6 +40,14 @@ class Salon(TimeStampedModel):
     phone = models.CharField(_("phone number"), max_length=32, blank=True)
     email = models.EmailField(_("email"), blank=True)
     timezone = models.CharField(_("time zone"), max_length=64, default="Asia/Tbilisi")
+    self_service_cutoff_hours = models.PositiveSmallIntegerField(
+        _("online changes allowed until (hours before)"),
+        default=12,
+        help_text=_(
+            "Clients can cancel or reschedule from their booking link until this "
+            "many hours before the appointment."
+        ),
+    )
     is_active = models.BooleanField(_("active"), default=True)
 
     class Meta:

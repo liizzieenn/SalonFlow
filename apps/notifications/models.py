@@ -16,6 +16,8 @@ class Notification(TimeStampedModel):
         CONFIRMATION = "confirmation", _("Booking confirmation")
         REMINDER_24H = "reminder_24h", _("Reminder 24 hours before")
         REMINDER_2H = "reminder_2h", _("Reminder 2 hours before")
+        RESCHEDULED = "rescheduled", _("Booking moved")
+        CANCELLATION = "cancellation", _("Booking cancelled")
 
     class Channel(models.TextChoices):
         EMAIL = "email", _("Email")

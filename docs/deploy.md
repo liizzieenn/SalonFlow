@@ -64,7 +64,8 @@ Edit `.env`:
 | `ASSISTANT_*`, `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY` | keep the fake providers, or switch to Claude + Voyage |
 | `DEMO_PASSWORD` | password of the `demo` / `demo-staff` logins |
 
-`ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` are derived from `DOMAIN`; nothing else needs
+`ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `SITE_URL` (used for booking links in emails
+and SMS) are derived from `DOMAIN`; nothing else needs
 setting. Secrets live only in this file on the server, never in git.
 
 ## 4. First start

@@ -1,4 +1,4 @@
-"""Booking use cases: create and cancel bookings safely under concurrency.
+"""Booking use cases: create, cancel and reschedule bookings safely under concurrency.
 
 Concurrency strategy (two layers):
 
@@ -14,8 +14,9 @@ Concurrency strategy (two layers):
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -50,6 +51,12 @@ class InvalidSelectionError(BookingError):
 
 class InvalidStatusChangeError(BookingError):
     message = _("This status change is not allowed.")
+
+
+class SelfServiceClosedError(BookingError):
+    message = _(
+        "This booking can no longer be changed online. Please contact the salon."
+    )
 
 
 @dataclass(frozen=True)
@@ -105,13 +112,13 @@ def _candidate_staff(service: Service, staff: Staff | None) -> list[int]:
     )
 
 
-def _confirmation_sender(booking_id: int):
+def _notification_sender(booking_id: int, kind: str):
     """Named on-commit callback (Django logs robust failures by ``__qualname__``)."""
 
-    def send_confirmation() -> None:
-        send_booking_notification.delay(booking_id, Notification.Kind.CONFIRMATION)
+    def send_notification() -> None:
+        send_booking_notification.delay(booking_id, kind)
 
-    return send_confirmation
+    return send_notification
 
 
 @transaction.atomic
@@ -168,7 +175,9 @@ def create_booking(
         raise
     # Only after commit: the worker must see the row, and a rolled-back booking must
     # not be confirmed. ``robust`` keeps a broker outage from failing the request.
-    transaction.on_commit(_confirmation_sender(booking.pk), robust=True)
+    transaction.on_commit(
+        _notification_sender(booking.pk, Notification.Kind.CONFIRMATION), robust=True
+    )
     return booking
 
 
@@ -215,4 +224,98 @@ def change_status(
         return cancel_booking(booking)
     booking.status = new_status
     booking.save(update_fields=["status", "updated_at"])
+    return booking
+
+
+# --- Client self-service (signed link from the confirmation) ---------------------
+
+SELF_MANAGEABLE_STATUSES = (S.PENDING, S.CONFIRMED)
+#: Delivery rows that described the old time; cleared when a booking moves so the
+#: reminders (and the "moved" notice itself) are sent again for the new time.
+RESCHEDULE_RESET_KINDS = (
+    Notification.Kind.RESCHEDULED,
+    *settings.BOOKING_REMINDER_HOURS.keys(),
+)
+
+
+def self_service_deadline(booking: Booking) -> datetime:
+    """Last moment the client may cancel or move ``booking`` online."""
+    return booking.start_at - timedelta(hours=booking.salon.self_service_cutoff_hours)
+
+
+def can_self_manage(booking: Booking, now: datetime | None = None) -> bool:
+    """Whether the client may still cancel or reschedule ``booking`` themselves."""
+    now = now or timezone.now()
+    return booking.status in SELF_MANAGEABLE_STATUSES and now < self_service_deadline(
+        booking
+    )
+
+
+def _lock_booking(booking: Booking) -> Booking:
+    return (
+        Booking.objects.select_for_update(of=("self",))
+        .select_related("salon", "service", "staff", "client")
+        .get(pk=booking.pk)
+    )
+
+
+@transaction.atomic
+def client_cancel_booking(booking: Booking, *, now: datetime | None = None) -> Booking:
+    """Cancel from the client's manage link and send them a cancellation notice.
+
+    Raises :class:`SelfServiceClosedError` once the salon's cut-off has passed or the
+    booking is no longer active.
+    """
+    booking = _lock_booking(booking)
+    if not can_self_manage(booking, now):
+        raise SelfServiceClosedError
+    cancel_booking(booking)
+    transaction.on_commit(
+        _notification_sender(booking.pk, Notification.Kind.CANCELLATION), robust=True
+    )
+    return booking
+
+
+@transaction.atomic
+def reschedule_booking(
+    booking: Booking, start_at: datetime, *, now: datetime | None = None
+) -> Booking:
+    """Move ``booking`` to ``start_at`` with the same staff member and service.
+
+    Uses the same locking as :func:`create_booking` (staff row first), ignores the
+    booking's own current slot when checking availability, and re-arms reminders
+    for the new time. Raises :class:`SelfServiceClosedError` after the cut-off and
+    :class:`SlotUnavailableError` if the new time is not free.
+    """
+    now = now or timezone.now()
+    staff = (
+        Staff.objects.select_for_update()
+        .select_related("salon")
+        .get(pk=booking.staff_id)
+    )
+    booking = _lock_booking(booking)
+    if not can_self_manage(booking, now):
+        raise SelfServiceClosedError
+    if start_at == booking.start_at:
+        return booking
+    if not staff.is_active or not is_slot_available(
+        staff, booking.service, start_at, now=now, exclude_booking_id=booking.pk
+    ):
+        raise SlotUnavailableError
+
+    booking.start_at = start_at
+    booking.end_at = start_at + timedelta(minutes=booking.service.duration_minutes)
+    try:
+        with transaction.atomic():
+            booking.save(update_fields=["start_at", "end_at", "updated_at"])
+    except IntegrityError as exc:
+        if "booking_no_staff_overlap" in str(exc):
+            raise SlotUnavailableError from exc
+        raise
+    Notification.objects.filter(
+        booking=booking, kind__in=RESCHEDULE_RESET_KINDS
+    ).delete()
+    transaction.on_commit(
+        _notification_sender(booking.pk, Notification.Kind.RESCHEDULED), robust=True
+    )
     return booking
