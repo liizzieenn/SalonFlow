@@ -282,11 +282,15 @@ def ka_booking(db):
 def test_notification_texts_in_georgian(ka_booking):
     msg = render(ka_booking, Notification.Kind.CONFIRMATION)
     assert msg.subject == "თქვენი ჯავშანი სალონში „Kutaisi Beauty“ დადასტურებულია"
-    assert msg.sms == (
-        "Kutaisi Beauty: ჯავშანი დადასტურებულია — Haircut, 04.03, 15:30. "
-        "კითხვები: +995431000000"
+    link = f"https://salonflow.test/s/{ka_booking.salon.slug}/book/manage/"
+    sms_start, sms_link = msg.sms.split(" მართვა: ")
+    assert sms_start == (
+        "Kutaisi Beauty: ჯავშანი დადასტურებულია — Haircut, 04.03, 15:30."
     )
+    assert sms_link.startswith(link)  # Georgian link: no /en/ prefix
+    assert sms_link.endswith("/ კითხვები: +995431000000")
     assert "თქვენი ჯავშანი დადასტურებულია." in msg.text
+    assert "მართეთ ჯავშანი ონლაინ: " + link in msg.text
     assert "ორშაბათი" in msg.text  # weekday name in Georgian
     assert "40.00 ₾" in msg.html
 

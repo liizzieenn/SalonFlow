@@ -1,6 +1,6 @@
 {% load i18n %}{% blocktrans with name=booking.client.full_name %}Hello {{ name }},{% endblocktrans %}
 
-{% if kind == Kind.CONFIRMATION %}{% trans "Your booking is confirmed." %}{% elif kind == Kind.REMINDER_24H %}{% trans "This is a reminder of your upcoming appointment." %}{% else %}{% trans "See you soon! Your appointment starts shortly." %}{% endif %}
+{% if kind == Kind.CONFIRMATION %}{% trans "Your booking is confirmed." %}{% elif kind == Kind.RESCHEDULED %}{% trans "Your booking has been moved to a new time." %}{% elif kind == Kind.CANCELLATION %}{% trans "Your booking has been cancelled." %}{% elif kind == Kind.REMINDER_24H %}{% trans "This is a reminder of your upcoming appointment." %}{% else %}{% trans "See you soon! Your appointment starts shortly." %}{% endif %}
 
 {% trans "Service" %}: {{ booking.service.name }}
 {% trans "Specialist" %}: {{ booking.staff.full_name }}
@@ -8,6 +8,7 @@
 {% trans "Price" %}: {{ booking.price }} ₾
 {% trans "Where" %}: {{ salon.name }}{% if salon.address %}, {{ salon.address }}{% endif %}{% if salon.city %}, {{ salon.city }}{% endif %}
 
-{% if salon.phone %}{% blocktrans with phone=salon.phone %}Need to change or cancel? Call us at {{ phone }}.{% endblocktrans %}{% endif %}
+{% if manage_url %}{% blocktrans with url=manage_url %}Need to change or cancel? Manage your booking online: {{ url }}{% endblocktrans %}
+{% endif %}{% if salon.phone %}{% blocktrans with phone=salon.phone %}Questions? Call us at {{ phone }}.{% endblocktrans %}{% endif %}
 
 {{ salon.name }}

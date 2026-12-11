@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SalonFlow\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-14 13:36+0400\n"
+"POT-Creation-Date: 2026-12-11 10:13+0000\n"
 "PO-Revision-Date: 2026-11-14 14:00+0400\n"
 "Last-Translator: SalonFlow team\n"
 "Language-Team: Georgian\n"
@@ -79,7 +79,8 @@ msgstr "ხშირად დასმული კითხვა"
 msgid "FAQ"
 msgstr "ხშირად დასმული კითხვები"
 
-#: apps/assistant/models.py templates/dashboard/analytics.html
+#: apps/assistant/models.py templates/bookings/partials/manage.html
+#: templates/dashboard/analytics.html
 #: templates/dashboard/partials/booking_detail.html
 #: templates/notifications/email.html templates/notifications/email.txt
 msgid "Service"
@@ -267,6 +268,20 @@ msgstr "არჩეული მომსახურება ან სპე
 msgid "This status change is not allowed."
 msgstr "სტატუსის ასეთი ცვლილება დაუშვებელია."
 
+#: apps/bookings/services.py templates/bookings/partials/manage.html
+msgid ""
+"This booking can no longer be changed online. Please contact the salon."
+msgstr ""
+"ამ ჯავშნის ონლაინ შეცვლა აღარ არის შესაძლებელი. გთხოვთ, დაუკავშირდეთ სალონს."
+
+#: apps/bookings/views.py
+msgid "Your booking is cancelled."
+msgstr "თქვენი ჯავშანი გაუქმებულია."
+
+#: apps/bookings/views.py
+msgid "Your booking has been moved."
+msgstr "თქვენი ჯავშანი გადატანილია."
+
 #: apps/clients/apps.py
 msgid "Clients"
 msgstr "კლიენტები"
@@ -326,6 +341,14 @@ msgstr "შეხსენება 24 საათით ადრე"
 #: apps/notifications/models.py
 msgid "Reminder 2 hours before"
 msgstr "შეხსენება 2 საათით ადრე"
+
+#: apps/notifications/models.py
+msgid "Booking moved"
+msgstr "ჯავშანი გადატანილია"
+
+#: apps/notifications/models.py
+msgid "Booking cancelled"
+msgstr "ჯავშანი გაუქმებულია"
 
 #: apps/notifications/models.py
 #: templates/dashboard/partials/booking_detail.html
@@ -444,6 +467,18 @@ msgstr "ქალაქი"
 #: apps/salons/models.py
 msgid "time zone"
 msgstr "დროის სარტყელი"
+
+#: apps/salons/models.py
+msgid "online changes allowed until (hours before)"
+msgstr "ონლაინ ცვლილება დასაშვებია (საათით ადრე)"
+
+#: apps/salons/models.py
+msgid ""
+"Clients can cancel or reschedule from their booking link until this many "
+"hours before the appointment."
+msgstr ""
+"კლიენტებს ჯავშნის ბმულით გაუქმება ან გადატანა შეუძლიათ ვიზიტამდე ამდენი "
+"საათით ადრე."
 
 #: apps/salons/models.py
 msgid "salons"
@@ -578,6 +613,9 @@ msgstr "დაჯავშნა — %(name)s"
 
 #: templates/bookings/partials/dates.html
 #: templates/bookings/partials/details.html
+#: templates/bookings/partials/manage_cancel.html
+#: templates/bookings/partials/manage_dates.html
+#: templates/bookings/partials/manage_slots.html
 #: templates/bookings/partials/slots.html
 #: templates/bookings/partials/staff.html
 msgid "Back"
@@ -606,6 +644,88 @@ msgstr "თავისუფალი დროების ნახვა"
 msgid "Confirm booking"
 msgstr "ჯავშნის დადასტურება"
 
+#: templates/bookings/partials/manage.html
+msgid "Your booking"
+msgstr "თქვენი ჯავშანი"
+
+#: templates/bookings/partials/manage.html
+#: templates/dashboard/partials/booking_detail.html
+#: templates/dashboard/partials/calendar_grid.html
+#: templates/notifications/email.html templates/notifications/email.txt
+msgid "Specialist"
+msgstr "სპეციალისტი"
+
+#: templates/bookings/partials/manage.html
+#: templates/dashboard/partials/booking_detail.html
+#: templates/notifications/email.html templates/notifications/email.txt
+msgid "When"
+msgstr "როდის"
+
+#: templates/bookings/partials/manage.html templates/notifications/email.html
+#: templates/notifications/email.txt
+msgid "Price"
+msgstr "ფასი"
+
+#: templates/bookings/partials/manage.html
+msgid "Status"
+msgstr "სტატუსი"
+
+#: templates/bookings/partials/manage.html
+msgid "Change time"
+msgstr "დროის შეცვლა"
+
+#: templates/bookings/partials/manage.html
+#: templates/dashboard/partials/booking_detail.html
+msgid "Cancel booking"
+msgstr "ჯავშნის გაუქმება"
+
+#: templates/bookings/partials/manage.html
+#, python-format
+msgid "You can change or cancel online until %(day)s, %(time)s."
+msgstr "ონლაინ შეცვლა ან გაუქმება შეგიძლიათ %(day)s, %(time)s-მდე."
+
+#: templates/bookings/partials/manage.html
+#: templates/bookings/partials/success.html
+msgid "Book another appointment"
+msgstr "სხვა ვიზიტის დაჯავშნა"
+
+#: templates/bookings/partials/manage.html
+#, python-format
+msgid ""
+"This booking can no longer be changed online. Please call us at %(phone)s."
+msgstr ""
+"ამ ჯავშნის ონლაინ შეცვლა აღარ არის შესაძლებელი. დაგვირეკეთ: %(phone)s."
+
+#: templates/bookings/partials/manage_cancel.html
+msgid "Cancel this booking?"
+msgstr "გავაუქმოთ ეს ჯავშანი?"
+
+#: templates/bookings/partials/manage_cancel.html
+msgid "Yes, cancel booking"
+msgstr "დიახ, გააუქმეთ ჯავშანი"
+
+#: templates/bookings/partials/manage_cancel.html
+msgid "Keep my booking"
+msgstr "ჯავშნის შენარჩუნება"
+
+#: templates/bookings/partials/manage_dates.html
+msgid "Choose a new day"
+msgstr "აირჩიეთ ახალი დღე"
+
+#: templates/bookings/partials/manage_dates.html
+#, python-format
+msgid "now %(day)s, %(time)s"
+msgstr "ამჟამად %(day)s, %(time)s"
+
+#: templates/bookings/partials/manage_slots.html
+msgid "Choose a new time"
+msgstr "აირჩიეთ ახალი დრო"
+
+#: templates/bookings/partials/manage_slots.html
+#: templates/bookings/partials/slots.html
+msgid "No free time on this day. Please choose another day."
+msgstr "ამ დღეს თავისუფალი დრო არ არის. გთხოვთ, აირჩიოთ სხვა დღე."
+
 #: templates/bookings/partials/services.html
 msgid "Choose a service"
 msgstr "აირჩიეთ მომსახურება"
@@ -622,10 +742,6 @@ msgstr "ონლაინ დაჯავშნისთვის მომს�
 #: templates/bookings/partials/slots.html
 msgid "Choose a time"
 msgstr "აირჩიეთ დრო"
-
-#: templates/bookings/partials/slots.html
-msgid "No free time on this day. Please choose another day."
-msgstr "ამ დღეს თავისუფალი დრო არ არის. გთხოვთ, აირჩიოთ სხვა დღე."
 
 #: templates/bookings/partials/staff.html
 msgid "Choose a specialist"
@@ -644,9 +760,9 @@ msgstr "დაჯავშნილია!"
 msgid "We'll send a reminder to %(phone)s before your visit."
 msgstr "ვიზიტამდე შეხსენებას გამოგიგზავნით ნომერზე %(phone)s."
 
-#: templates/bookings/partials/success.html
-msgid "Book another appointment"
-msgstr "სხვა ვიზიტის დაჯავშნა"
+#: templates/bookings/partials/success.html templates/notifications/email.html
+msgid "Change or cancel booking"
+msgstr "ჯავშნის შეცვლა ან გაუქმება"
 
 #: templates/dashboard/analytics.html templates/dashboard/base.html
 msgid "Analytics"
@@ -776,17 +892,6 @@ msgid "same as previous period"
 msgstr "წინა პერიოდის ტოლია"
 
 #: templates/dashboard/partials/booking_detail.html
-#: templates/notifications/email.html templates/notifications/email.txt
-msgid "When"
-msgstr "როდის"
-
-#: templates/dashboard/partials/booking_detail.html
-#: templates/dashboard/partials/calendar_grid.html
-#: templates/notifications/email.html templates/notifications/email.txt
-msgid "Specialist"
-msgstr "სპეციალისტი"
-
-#: templates/dashboard/partials/booking_detail.html
 msgid "Phone"
 msgstr "ტელეფონი"
 
@@ -810,10 +915,6 @@ msgstr "დასრულებულად მონიშვნა"
 #: templates/dashboard/partials/booking_detail.html
 msgid "Mark no-show"
 msgstr "გამოუცხადებლად მონიშვნა"
-
-#: templates/dashboard/partials/booking_detail.html
-msgid "Cancel booking"
-msgstr "ჯავშნის გაუქმება"
 
 #: templates/dashboard/partials/calendar_grid.html
 msgid "Previous week"
@@ -853,6 +954,14 @@ msgid "Your booking is confirmed."
 msgstr "თქვენი ჯავშანი დადასტურებულია."
 
 #: templates/notifications/email.html templates/notifications/email.txt
+msgid "Your booking has been moved to a new time."
+msgstr "თქვენი ჯავშანი ახალ დროზე გადაიტანეს."
+
+#: templates/notifications/email.html templates/notifications/email.txt
+msgid "Your booking has been cancelled."
+msgstr "თქვენი ჯავშანი გაუქმდა."
+
+#: templates/notifications/email.html templates/notifications/email.txt
 msgid "This is a reminder of your upcoming appointment."
 msgstr "შეგახსენებთ თქვენს მომავალ ვიზიტს."
 
@@ -861,22 +970,33 @@ msgid "See you soon! Your appointment starts shortly."
 msgstr "მალე გნახავთ! თქვენი ვიზიტი მალე იწყება."
 
 #: templates/notifications/email.html templates/notifications/email.txt
-msgid "Price"
-msgstr "ფასი"
-
-#: templates/notifications/email.html templates/notifications/email.txt
 msgid "Where"
 msgstr "სად"
 
 #: templates/notifications/email.html templates/notifications/email.txt
 #, python-format
-msgid "Need to change or cancel? Call us at %(phone)s."
-msgstr "ცვლილება ან გაუქმება გსურთ? დაგვირეკეთ: %(phone)s."
+msgid "Questions? Call us at %(phone)s."
+msgstr "კითხვები გაქვთ? დაგვირეკეთ: %(phone)s."
+
+#: templates/notifications/email.txt
+#, python-format
+msgid "Need to change or cancel? Manage your booking online: %(url)s"
+msgstr "გსურთ შეცვლა ან გაუქმება? მართეთ ჯავშანი ონლაინ: %(url)s"
 
 #: templates/notifications/sms.txt
 #, python-format
 msgid "%(salon)s: booking confirmed — %(service)s, %(day)s at %(time)s."
 msgstr "%(salon)s: ჯავშანი დადასტურებულია — %(service)s, %(day)s, %(time)s."
+
+#: templates/notifications/sms.txt
+#, python-format
+msgid "%(salon)s: booking moved — %(service)s, now %(day)s at %(time)s."
+msgstr "%(salon)s: ჯავშანი გადატანილია — %(service)s, ახლა %(day)s, %(time)s."
+
+#: templates/notifications/sms.txt
+#, python-format
+msgid "%(salon)s: booking cancelled — %(service)s, %(day)s at %(time)s."
+msgstr "%(salon)s: ჯავშანი გაუქმებულია — %(service)s, %(day)s, %(time)s."
 
 #: templates/notifications/sms.txt
 #, python-format
@@ -890,6 +1010,11 @@ msgstr "%(salon)s: მალე გნახავთ — %(service)s, %(time)s.
 
 #: templates/notifications/sms.txt
 #, python-format
+msgid "Manage: %(url)s"
+msgstr "მართვა: %(url)s"
+
+#: templates/notifications/sms.txt
+#, python-format
 msgid "Questions: %(phone)s"
 msgstr "კითხვები: %(phone)s"
 
@@ -897,6 +1022,16 @@ msgstr "კითხვები: %(phone)s"
 #, python-format
 msgid "Your booking at %(salon)s is confirmed"
 msgstr "თქვენი ჯავშანი სალონში „%(salon)s“ დადასტურებულია"
+
+#: templates/notifications/subject.txt
+#, python-format
+msgid "Your booking at %(salon)s has been moved"
+msgstr "თქვენი ჯავშანი სალონში „%(salon)s“ გადატანილია"
+
+#: templates/notifications/subject.txt
+#, python-format
+msgid "Your booking at %(salon)s is cancelled"
+msgstr "თქვენი ჯავშანი სალონში „%(salon)s“ გაუქმებულია"
 
 #: templates/notifications/subject.txt
 #, python-format

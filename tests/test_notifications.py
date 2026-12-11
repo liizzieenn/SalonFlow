@@ -6,6 +6,7 @@ import pytest
 from django.core import mail
 from django.utils import timezone
 
+from apps.bookings.links import manage_url
 from apps.bookings.models import Booking
 from apps.bookings.services import ClientDetails, create_booking
 from apps.notifications import tasks
@@ -76,10 +77,14 @@ def test_confirmation_texts(booking):
     for text in (msg.text, msg.html):
         assert "Haircut" in text and "Ana" in text and "15:30" in text
         assert "Rustaveli 12" in text and "+995431000000" in text
+    link = manage_url(booking)
+    assert link.startswith("https://salonflow.test/en/s/")
     assert msg.sms == (
         "Kutaisi Beauty: booking confirmed — Haircut, 04.03 at 15:30. "
-        "Questions: +995431000000"
+        f"Manage: {link} Questions: +995431000000"
     )
+    assert f"Manage your booking online: {link}" in msg.text
+    assert f'href="{link}"' in msg.html
 
 
 def test_time_rendered_in_salon_timezone(booking, settings):
