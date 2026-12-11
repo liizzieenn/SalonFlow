@@ -81,7 +81,7 @@ plain text, no markdown.\
 def _system_prompt(salon: Salon, language: str) -> str:
     phone = f" at {salon.phone}" if salon.phone else ""
     return SYSTEM_PROMPT.format(
-        salon=salon.name, phone=phone, language=LANGUAGE_NAMES[language]
+        salon=salon.display_name, phone=phone, language=LANGUAGE_NAMES[language]
     )
 
 
@@ -161,11 +161,11 @@ class SlotTool:
                 {"service": service.pk, "staff": "any", "start": start.isoformat()}
             )
             self.suggestions.append(
-                SlotSuggestion(service.name, start, f"{base}?{query}")
+                SlotSuggestion(service.display_name, start, f"{base}?{query}")
             )
         return json.dumps(
             {
-                "service": service.name,
+                "service": service.display_name,
                 "free_times": [
                     s.astimezone(self.tz).strftime("%A %Y-%m-%d %H:%M") for s in found
                 ],

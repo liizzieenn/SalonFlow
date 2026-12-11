@@ -1,7 +1,7 @@
 {% load i18n %}
 <a href="{% url 'bookings:slots' salon.slug %}?service={{ service.pk }}&staff={{ staff_value }}&date={{ start_at|date:'Y-m-d' }}" class="mb-4 inline-flex items-center text-sm text-stone-500 hover:text-stone-800">← {% trans "Back" %}</a>
 <h2 class="mb-1 text-lg font-semibold">{% trans "Your details" %}</h2>
-<p class="mb-4 text-sm text-stone-500">{{ service.name }} · {% if staff %}{{ staff.full_name }}{% else %}{% trans "Any specialist" %}{% endif %} · {{ start_at|date:"l, j F" }} {{ start_at|time:"H:i" }}</p>
+<p class="mb-4 text-sm text-stone-500">{{ service.display_name }} · {% if staff %}{{ staff.display_full_name }}{% else %}{% trans "Any specialist" %}{% endif %} · {{ start_at|date:"l, j F" }} {{ start_at|time:"H:i" }}</p>
 {% if form.non_field_errors %}
 <div class="mb-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-800" role="alert">
   {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
