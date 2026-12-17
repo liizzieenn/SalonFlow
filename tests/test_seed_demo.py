@@ -79,6 +79,21 @@ def test_refuses_to_overwrite_without_reset():
         seed()
 
 
+def test_if_missing_creates_once_then_leaves_existing_demo_alone():
+    seed("--if-missing")
+    salon = Salon.objects.get(slug="demo")
+    bookings = Booking.objects.filter(salon=salon).count()
+    output = seed("--if-missing")
+    assert "already exists" in output
+    assert Salon.objects.get(slug="demo").pk == salon.pk
+    assert Booking.objects.filter(salon=salon).count() == bookings
+
+
+def test_if_missing_and_reset_are_exclusive():
+    with pytest.raises(CommandError, match="mutually exclusive"):
+        seed("--reset", "--if-missing")
+
+
 def test_reset_rebuilds_and_is_deterministic():
     seed()
     first = Booking.objects.filter(salon__slug="demo").count()

@@ -271,6 +271,10 @@ Production runs `docker-compose.prod.yml` on a single VPS: Caddy (automatic HTTP
 gunicorn, Celery worker + beat, PostgreSQL + pgvector and Redis. Pushes to `main` deploy
 automatically over SSH once CI is green. Step-by-step guide: **[docs/deploy.md](docs/deploy.md)**.
 
+**Free alternative (no credit card):** [`render.yaml`](render.yaml) runs the whole app in one
+container on Render's free plan (gunicorn + Celery worker with embedded beat), with Neon
+Postgres, Redis Cloud and Resend email over HTTPS. Guide: **[docs/deploy-render.md](docs/deploy-render.md)**.
+
 ## Roadmap
 
 - [x] **M1 — Core:** project setup, Docker, models (Salon, Staff, Service, Booking, Client), admin

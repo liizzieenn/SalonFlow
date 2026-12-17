@@ -1,0 +1,42 @@
+# Render Blueprint: the whole app on ONE free web service (no card needed).
+# Step-by-step setup: docs/deploy-render.md
+#
+# The free plan has no background workers, so docker/single-container.sh runs
+# migrations, then gunicorn and a Celery worker with embedded beat side by side.
+# Postgres is Neon, Redis is Redis Cloud and email is Resend (Render blocks SMTP).
+services:
+  - type: web
+    name: salonflow
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerCommand: /app/docker/single-container.sh
+    healthCheckPath: /health/
+    autoDeploy: true
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # Pasted in the Render dashboard when the Blueprint is created.
+      - key: DATABASE_URL # Neon, direct (not pooled) connection string
+        sync: false
+      - key: REDIS_URL # Redis Cloud: redis://default:<password>@<host>:<port>
+        sync: false
+      - key: RESEND_API_KEY # turns on the Resend email backend
+        sync: false
+      # Without a verified domain Resend only sends from this address, and only
+      # to the email you signed up to Resend with.
+      - key: DEFAULT_FROM_EMAIL
+        value: SalonFlow <onboarding@resend.dev>
+      # Check reminders every 15 min instead of 5 so Neon's free compute can
+      # suspend between runs.
+      - key: REMINDER_DISPATCH_INTERVAL_SECONDS
+        value: "900"
+      # 512 MB of RAM is shared by gunicorn and the Celery worker.
+      - key: GUNICORN_WORKERS
+        value: "2"
+      # Create the demo salon on first start (skipped once it exists).
+      - key: SEED_DEMO
+        value: "1"

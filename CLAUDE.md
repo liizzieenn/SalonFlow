@@ -94,6 +94,12 @@ Notes:
   requests.
 - Tests require PostgreSQL (not SQLite).
 
+Render free alternative: `render.yaml` + `docker/single-container.sh` (migrate, optional
+superuser from `DJANGO_SUPERUSER_*`, `seed_demo --if-missing` when `SEED_DEMO=1`, then gunicorn
++ `celery worker --beat --pool=solo`). Prod settings: `RENDER_EXTERNAL_HOSTNAME` is the
+fallback `DOMAIN`; `RENDER=true` also allows `localhost` (Render health checks); a
+`RESEND_API_KEY` switches email to anymail's Resend backend. Guide: `docs/deploy-render.md`.
+
 ## Next step
 Deploy to the VPS following `docs/deploy.md`, set the GitHub deploy secrets, then put the
 live URL into the README "Live demo" section and tick M7.

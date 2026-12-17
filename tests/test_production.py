@@ -66,3 +66,104 @@ def test_tailwind_sources_cover_templates_and_python():
     css = (Path(settings.BASE_DIR) / "static/src/app.css").read_text()
     assert '@import "tailwindcss" source(none);' in css
     assert '@source "../../templates";' in css and '@source "../../apps";' in css
+
+
+def _reload_prod(monkeypatch, **env):
+    """Re-import prod settings with only the given deploy variables set."""
+    import importlib
+
+    monkeypatch.setenv("DJANGO_SECRET_KEY", "x" * 50)
+    for name in (
+        "DOMAIN",
+        "RENDER",
+        "RENDER_EXTERNAL_HOSTNAME",
+        "DJANGO_ALLOWED_HOSTS",
+        "DJANGO_CSRF_TRUSTED_ORIGINS",
+        "EMAIL_BACKEND",
+        "RESEND_API_KEY",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    return importlib.reload(importlib.import_module("config.settings.prod"))
+
+
+def test_prod_settings_on_render_use_platform_hostname(monkeypatch):
+    prod = _reload_prod(
+        monkeypatch, RENDER="true", RENDER_EXTERNAL_HOSTNAME="salonflow.onrender.com"
+    )
+    # Render's health checks send ``Host: localhost:<port>``.
+    assert prod.ALLOWED_HOSTS == ["salonflow.onrender.com", "localhost"]
+    assert prod.CSRF_TRUSTED_ORIGINS == ["https://salonflow.onrender.com"]
+
+
+def test_prod_settings_domain_wins_over_render_hostname(monkeypatch):
+    prod = _reload_prod(
+        monkeypatch,
+        DOMAIN="book.example.com",
+        RENDER="true",
+        RENDER_EXTERNAL_HOSTNAME="salonflow.onrender.com",
+    )
+    assert prod.ALLOWED_HOSTS == ["book.example.com", "localhost"]
+
+
+def test_prod_email_uses_smtp_without_resend_key(monkeypatch):
+    prod = _reload_prod(monkeypatch, DOMAIN="demo.example.com")
+    assert prod.EMAIL_BACKEND == "django.core.mail.backends.smtp.EmailBackend"
+    assert "localhost" not in prod.ALLOWED_HOSTS
+
+
+def test_prod_email_goes_through_resend_when_key_is_set(monkeypatch):
+    from django.utils.module_loading import import_string
+
+    prod = _reload_prod(monkeypatch, RESEND_API_KEY="re_test")
+    assert prod.EMAIL_BACKEND == "anymail.backends.resend.EmailBackend"
+    assert prod.ANYMAIL == {"RESEND_API_KEY": "re_test"}
+    import_string(prod.EMAIL_BACKEND)  # the package is installed
+
+
+def test_resend_backend_posts_the_email_to_resend():
+    """Send one message through the real backend with the HTTP call stubbed."""
+    from unittest import mock
+
+    from django.core.mail import send_mail
+
+    response = mock.Mock(status_code=200, text='{"id": "abc"}')
+    response.json.return_value = {"id": "abc"}
+    with (
+        override_settings(
+            EMAIL_BACKEND="anymail.backends.resend.EmailBackend",
+            ANYMAIL={"RESEND_API_KEY": "re_test"},
+        ),
+        mock.patch("requests.Session.request", return_value=response) as request,
+    ):
+        send_mail("Hi", "Body", "SalonFlow <onboarding@resend.dev>", ["a@b.test"])
+    params = request.call_args.kwargs
+    assert (params["method"], params["url"]) == (
+        "POST",
+        "https://api.resend.com/emails",
+    )
+    assert params["headers"]["Authorization"] == "Bearer re_test"
+
+
+def test_gunicorn_binds_to_platform_port(monkeypatch):
+    import runpy
+
+    conf = Path(settings.BASE_DIR) / "docker/gunicorn.conf.py"
+    monkeypatch.setenv("PORT", "10000")
+    assert runpy.run_path(str(conf))["bind"] == "0.0.0.0:10000"
+    monkeypatch.delenv("PORT")
+    assert runpy.run_path(str(conf))["bind"] == "0.0.0.0:8000"
+
+
+def test_render_blueprint_runs_the_single_container_script():
+    import os
+    import subprocess
+
+    base = Path(settings.BASE_DIR)
+    blueprint = (base / "render.yaml").read_text()
+    assert "dockerCommand: /app/docker/single-container.sh" in blueprint
+    assert "plan: free" in blueprint
+    script = base / "docker/single-container.sh"
+    assert os.access(script, os.X_OK)
+    subprocess.run(["bash", "-n", str(script)], check=True)
