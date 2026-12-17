@@ -10,6 +10,9 @@ Internet ─► Caddy :80/:443 (automatic HTTPS) ─► web (gunicorn, Django)
                                                   └─ beat   (queues due reminders every 5 min)
 ```
 
+> No server and no credit card? [deploy-render.md](deploy-render.md) runs SalonFlow on Render's
+> free plan instead (one container, Neon Postgres, Redis Cloud, Resend email).
+
 All of it is defined in [`docker-compose.prod.yml`](../docker-compose.prod.yml). CI starts this
 exact stack and smoke-tests it over HTTPS on every pull request (`prod-stack` job).
 
